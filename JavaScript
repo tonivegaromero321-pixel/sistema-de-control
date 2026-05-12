@@ -1,0 +1,20 @@
+// 1. El código obtiene la hora actual del sistema
+const now = new Date();
+const h = now.getHours(); // Ejemplo: 7
+const m = now.getMinutes(); // Ejemplo: 45
+
+// 2. Convierte todo a minutos para que sea más fácil comparar
+// 7:30 se convierte en 450 minutos (7 * 60 + 30)
+// 8:05 se convierte en 485 minutos (8 * 60 + 05)
+const minTotales = (h * 60) + m;
+
+// 3. AQUÍ SE HACE LA VALIDACIÓN
+if(minTotales >= 450 && minTotales <= 485) {
+    // Si está entre 450 y 485, pone el badge verde de "A TIEMPO"
+    badge = '<span class="badge ontime">A TIEMPO</span>';
+    contOn++; 
+} else {
+    // Si no, pone el badge rojo de "TARDANZA"
+    badge = '<span class="badge late">TARDANZA</span>';
+    contLate++;
+}

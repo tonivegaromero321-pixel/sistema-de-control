@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control Vehicular - UCH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>/* Color general de las celdas de la tabla */
+td { 
+    padding: 12px; 
+    border-bottom: 1px solid rgba(255,255,255,0.05); 
+    font-size: 1.1rem; 
+    color: #ffffff; /* Blanco puro para máxima legibilidad */
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* Sombra negra suave detrás de la letra */
+}
+
+/* Color específico para la columna de MOVIMIENTO (ENTRADA/SALIDA) */
+td:nth-child(4) {
+    color: var(--uch-blue); /* Azul brillante para resaltar la acción */
+    font-weight: 600;
+}
+
+/* Ajuste para que el texto de la columna TIPO (Docente, Estudiante, etc.) resalte */
+td:nth-child(3) {
+    color: #e0e6ed;
+    font-weight: 500;
+}
+        :root {
+            --uch-blue: #00d4ff;
+            --uch-purple: #9446ff;
+            --danger: #ff4646;
+            --success: #28a745;
+            --warning: #ffcc00;
+            --dark-overlay: rgba(5, 10, 24, 0.98); 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #050a18;
+            color: #e0e6ed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- PANTALLA DE BLOQUEO (LOGIN) --- */
+        #login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark-overlay);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--uch-blue);
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        /* --- ESTILOS DEL SISTEMA --- */
+        .background-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('fondo-uch.jpg.png');
+            background-size: cover;
+            z-index: -2;
+        }
+
+        .background-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, transparent 20%, var(--dark-overlay) 80%);
+            backdrop-filter: blur(5px); 
+            z-index: -1;
+        }
+
+        nav {
+            padding: 10px 5%;
+            background: rgba(5, 10, 24, 0.95);
+            border-bottom: 1px solid var(--uch-blue);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .brand { display: flex; align-items: center; font-family: 'Orbitron'; color: var(--uch-blue); font-weight: bold; }
+        .nav-logo { height: 45px; margin-right: 15px; filter: drop-shadow(0 0 5px var(--uch-blue)); }
+
+        /* SECCIÓN DERECHA DEL NAV: FECHA Y BUSCADOR */
+        .nav-tools {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .search-wrapper { position: relative; width: 220px; }
+        .search-wrapper i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--uch-blue); font-size: 0.8rem; }
+        #buscador { 
+            padding: 6px 10px 6px 30px; 
+            margin-bottom: 0; 
+            font-size: 0.85rem;
+            background: rgba(0, 212, 255, 0.1); 
+            border: 1px solid var(--uch-blue);
+            border-radius: 5px;
+            color: white;
+            width: 100%;
+            outline: none;
+        }
+
+        .main-container {
+            max-width: 1350px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+        }
+
+        .clock-display { font-family: 'Orbitron'; font-size: 2.3rem; text-align: center; margin-bottom: 20px; color: white; text-shadow: 0 0 15px var(--uch-blue); }
+        h2 { font-family: 'Orbitron'; font-size: 0.8rem; color: var(--uch-blue); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;}
+        
+        input, select {
+            width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px;
+            color: white; font-family: 'Rajdhani'; font-size: 1rem; outline: none;
+        }
+
+        .btn-action {
+            width: 100%; padding: 14px;
+            background: linear-gradient(45deg, var(--uch-blue), var(--uch-purple));
+            border: none; border-radius: 10px; color: white;
+            font-family: 'Orbitron'; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); box-shadow: 0 0 20px rgba(148, 70, 255, 0.4); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+        .stat-box { background: rgba(0,0,0,0.4); padding: 12px; border-radius: 12px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+        .stat-box p { font-size: 0.7rem; opacity: 0.8; margin-bottom: 5px; }
+        .stat-box span { display: block; font-size: 1.5rem; font-family: 'Orbitron'; font-weight: bold; color: var(--uch-blue); }
+
+        .table-container { max-height: 480px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; color: var(--uch-blue); font-family: 'Orbitron'; font-size: 0.65rem; border-bottom: 2px solid var(--uch-blue); position: sticky; top: 0; background: #0b1121; }
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 1rem; }
+
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-family: 'Orbitron'; font-weight: bold; border: 1px solid; }
+        .ontime { border-color: var(--success); color: var(--success); }
+        .late { border-color: var(--danger); color: var(--danger); }
+        .exit { border-color: var(--warning); color: var(--warning); }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <i class="fas fa-user-shield" style="font-size: 3rem; color: var(--uch-blue); margin-bottom: 20px;"></i>
+            <h2 style="margin-bottom: 20px;">Acceso de Seguridad</h2>
+            <input type="password" id="pinInput" placeholder="PIN" style="text-align: center; letter-spacing: 5px; font-size: 1.5rem;">
+            <button class="btn-action" onclick="validarAcceso()" style="margin-top: 15px;">INGRESAR</button>
+            <p id="error-msg" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px; display: none;">PIN Incorrecto</p>
+        </div>
+    </div>
+
+    <div class="background-container"></div>
+    <div class="background-overlay"></div>
+
+    <nav>
+        <div class="brand">
+            <img src="logo-uch.png" alt="Logo UCH" class="nav-logo">
+            <span>UCH SECURITY SYSTEM</span>
+        </div>
+        
+        <div class="nav-tools">
+            <div id="fecha-actual" style="font-family: 'Orbitron'; font-size: 0.9rem; color: var(--uch-blue);"></div>
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="buscador" onkeyup="filtrarTabla()" placeholder="Buscar placa...">
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <aside class="glass-panel">
+            <div class="clock-display" id="reloj">00:00:00</div>
+            <h2>Registro de Unidad</h2>
+            <div style="margin-bottom: 15px;">
+                <input type="text" id="placa" placeholder="PLACA (ABC-123)" maxlength="7" style="text-transform: uppercase;">
+                <select id="usuario" style="margin: 10px 0;">
+                    <option>Estudiante</option>
+                    <option>Docente</option>
+                    <option>Administrativo</option>
+                    <option>Visita</option>
+                </select>
+                <select id="mov">
+                    <option value="ENTRADA"> ENTRADA</option>
+                    <option value="SALIDA"> SALIDA</option>
+                </select>
+            </div>
+            <button class="btn-action" onclick="procesar()">REGISTRAR</button>
+        </aside>
+
+        <main class="glass-panel">
+            <div class="stats-grid">
+                <div class="stat-box"> <p>INGRESOS</p> <span id="sTotal">0</span> </div>
+                <div class="stat-box"> <p>A TIEMPO</p> <span id="sOn" style="color:var(--success)">0</span> </div>
+                <div class="stat-box"> <p>TARDANZA</p> <span id="sLate" style="color:var(--danger)">0</span> </div>
+                <div class="stat-box" style="border-color: var(--warning);"> <p>CUPOS LIBRES</p> <span id="sCupos">50</span> </div>
+            </div>
+            
+            <h2>Historial de Movimientos</h2>
+            
+            <div class="table-container">
+                <table id="tabla">
+                    <thead>
+                        <tr>
+                            <th>HORA</th>
+                            <th>PLACA</th>
+                            <th>TIPO</th>
+                            <th>MOV.</th>
+                            <th>ESTADO</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const PIN_CORRECTO = "2026";
+        let contTotal = 0, contOn = 0, contLate = 0, cupos = 50;
+
+        function validarAcceso() {
+            if(document.getElementById('pinInput').value === PIN_CORRECTO) {
+                document.getElementById('login-overlay').style.opacity = "0";
+                setTimeout(() => {
+                    document.getElementById('login-overlay').style.display = "none";
+                    document.body.style.overflow = "auto";
+                }, 600);
+            } else {
+                document.getElementById('error-msg').style.display = "block";
+                document.getElementById('pinInput').value = "";
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('reloj').innerText = now.toLocaleTimeString();
+            document.getElementById('fecha-actual').innerText = now.toLocaleDateString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function procesar() {
+            const placa = document.getElementById('placa').value.toUpperCase();
+            if(!placa) return alert("Ingrese placa");
+
+            const mov = document.getElementById('mov').value;
+            if(mov === "ENTRADA") {
+                if(cupos <= 0) return alert("Estacionamiento lleno");
+                cupos--;
+            } else if(cupos < 50) cupos++;
+
+            const now = new Date();
+            const min = (now.getHours() * 60) + now.getMinutes();
+            let badge = "";
+
+            if(mov === "ENTRADA") {
+                contTotal++;
+                if(min >= 450 && min <= 485) { badge = '<span class="badge ontime">A TIEMPO</span>'; contOn++; }
+                else { badge = '<span class="badge late">TARDANZA</span>'; contLate++; }
+            } else badge = '<span class="badge exit">SALIDA</span>';
+
+            const fila = document.querySelector("#tabla tbody").insertRow(0);
+            fila.innerHTML = `
+                <td>${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                <td style="font-weight:bold; color:var(--uch-blue)">${placa}</td>
+                <td>${document.getElementById('usuario').value}</td>
+                <td>${mov}</td>
+                <td>${badge}</td>
+                <td><button style="background:none; border:none; color:var(--danger); cursor:pointer;" onclick="this.closest('tr').remove()"><i class="fas fa-trash"></i></button></td>
+            `;
+
+            actualizarInterfaz();
+            document.getElementById('placa').value = "";
+        }
+
+        function actualizarInterfaz() {
+            document.getElementById('sTotal').innerText = contTotal;
+            document.getElementById('sOn').innerText = contOn;
+            document.getElementById('sLate').innerText = contLate;
+            document.getElementById('sCupos').innerText = cupos;
+        }
+
+        function filtrarTabla() {
+            let val = document.getElementById("buscador").value.toUpperCase();
+            let rows = document.querySelector("#tabla tbody").rows;
+            for (let r of rows) r.style.display = r.cells[1].textContent.includes(val) ? "" : "none";
+        }
+
+        document.getElementById('pinInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') validarAcceso(); });
+    </script>
+</body>
+</html>
